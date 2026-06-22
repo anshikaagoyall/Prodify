@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile // Prodify</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="profile-page-body">
+  <div class="profile-page-container">
+    <div class="glass-card profile-glass-card">
+      <div class="profile-card-header">
+        <h2>User Profile Details</h2>
+        <a href="index.html" class="btn back-workspace-btn" title="Back to Workspace">
+          <i data-lucide="arrow-left"></i>
+          <span>Back to Tasks</span>
+        </a>
+      </div>
+      
+      <form id="profile-details-form" onsubmit="handleProfileSave(event)">
+        <div class="profile-form-grid">
+          <div class="form-group">
+            <label for="profile-fullname">Full Name</label>
+            <input type="text" id="profile-fullname" class="input-field" required autocomplete="name" placeholder="Enter your Name">
+          </div>
+          
+          <div class="form-group">
+            <label for="profile-email">Email Address</label>
+            <input type="email" id="profile-email" class="input-field" disabled title="Email address cannot be changed" autocomplete="email">
+          </div>
+          
+          <div class="form-group">
+            <label>Contact Number</label>
+            <div class="contact-input-wrapper">
+              <select id="profile-country-code" class="input-field">
+                <option value="+1">🇺🇸 +1 (US)</option>
+                <option value="+44">🇬🇧 +44 (UK)</option>
+                <option value="+91" selected>🇮🇳 +91 (IN)</option>
+                <option value="+61">🇦🇺 +61 (AU)</option>
+                <option value="+81">🇯🇵 +81 (JP)</option>
+                <option value="+49">🇩🇪 +49 (DE)</option>
+                <option value="+33">🇫🇷 +33 (FR)</option>
+                <option value="+86">🇨🇳 +86 (CN)</option>
+                <option value="+7">🇷🇺 +7 (RU)</option>
+                <option value="+55">🇧🇷 +55 (BR)</option>
+              </select>
+              <input type="tel" id="profile-phone" class="input-field" placeholder="Contact Number" autocomplete="tel">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="profile-dob">Date of Birth</label>
+            <input type="date" id="profile-dob" class="input-field" autocomplete="bday">
+          </div>
+        </div>
+        
+        <div class="profile-actions">
+          <button type="submit" class="btn profile-save-btn">
+            <i data-lucide="save"></i>
+            <span>Save Changes</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script src="profile.js"></script>
+</body>
+</html>

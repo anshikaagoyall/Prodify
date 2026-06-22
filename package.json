@@ -1,0 +1,21 @@
+{
+  "name": "prodify-tasks",
+  "version": "1.0.0",
+  "description": "A modern productivity and task management application with natural language task parsing, Kanban board, analytics, and LocalStorage persistence.",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "productivity",
+    "task-manager",
+    "javascript",
+    "kanban",
+    "todo",
+    "dashboard",
+    "nlp",
+    "responsive",
+    "localstorage"
+  ],
+  "author": "Anshika Goyal"
+}

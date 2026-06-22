@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prodify // Simplify Productivity</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Authentication Container -->
+  <div id="auth-container" class="auth-container">
+    <div class="glass-card auth-card">
+      <div class="card-glow"></div>
+      <div class="auth-header">
+        <div class="brand">
+          <div class="logo-glow"></div>
+          <i data-lucide="layers" class="brand-icon"></i>
+          <span>Prodify</span>
+        </div>
+        <p class="brand-tagline">(Productivity + Simplify)</p>
+      </div>
+      
+      <div class="auth-tabs">
+        <button id="auth-tab-signin" class="auth-tab active" onclick="switchAuthTab('signin')">Sign In</button>
+        <button id="auth-tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+      
+      <!-- Sign In Form -->
+      <form id="signin-form" onsubmit="handleSignInSubmit(event)">
+        <div class="auth-input-group">
+          <label for="signin-email"><i data-lucide="mail"></i> Email Address</label>
+          <input type="email" id="signin-email" class="input-field" placeholder="example@gmail.com" required autocomplete="email">
+        </div>
+        <div class="auth-input-group">
+          <label for="signin-password"><i data-lucide="lock"></i> Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="signin-password" class="input-field" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('signin-password')" title="Toggle Password Visibility">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn auth-submit-btn">
+          <span>Enter Workspace</span>
+          <i data-lucide="log-in"></i>
+        </button>
+      </form>
+      
+      <!-- Sign Up Form (hidden by default) -->
+      <form id="signup-form" class="hidden" onsubmit="handleSignUpSubmit(event)">
+        <div class="auth-input-group">
+          <label for="signup-name"><i data-lucide="user"></i> Full Name</label>
+          <input type="text" id="signup-name" class="input-field" placeholder="Enter your Name" required autocomplete="name">
+        </div>
+        <div class="auth-input-group">
+          <label for="signup-email"><i data-lucide="mail"></i> Email Address</label>
+          <input type="email" id="signup-email" class="input-field" placeholder="example@gmail.com" required autocomplete="email">
+        </div>
+        <div class="auth-input-group">
+          <label for="signup-password"><i data-lucide="lock"></i> Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="signup-password" class="input-field" placeholder="••••••••" required autocomplete="new-password">
+            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('signup-password')" title="Toggle Password Visibility">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="auth-input-group">
+          <label for="signup-confirm-password"><i data-lucide="shield-check"></i> Confirm Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="signup-confirm-password" class="input-field" placeholder="••••••••" required autocomplete="new-password">
+            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('signup-confirm-password')" title="Toggle Password Visibility">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn auth-submit-btn">
+          <span>Create Account</span>
+          <i data-lucide="user-plus"></i>
+        </button>
+      </form>
+      
+      <div id="auth-error-msg" class="auth-error-msg hidden"></div>
+    </div>
+  </div>
+
+  <div class="app-container" id="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="main-brand-header">
+        <div class="brand">
+          <div class="logo-glow"></div>
+          <i data-lucide="layers" class="brand-icon"></i>
+          <span>Prodify</span>
+        </div>
+        <p class="brand-tagline">(Productivity + Simplify)</p>
+      </div>
+
+      <!-- Stats Sidebar Content (Moved Here) -->
+      <div class="sidebar-stats-wrapper">
+        <div class="glass-card stat-card" title="Productivity Progress">
+          <div class="stat-info">
+            <span class="stat-label">Productivity</span>
+            <span class="stat-value" id="stat-progress-text">0%</span>
+          </div>
+          <div class="stat-visual">
+            <svg class="progress-ring" width="54" height="54">
+              <circle class="progress-ring__circle-bg" stroke="var(--bg-ring)" stroke-width="5" fill="transparent" r="22" cx="27" cy="27"/>
+              <circle class="progress-ring__circle" id="stat-progress-ring" stroke="var(--accent-glow)" stroke-width="5" stroke-linecap="round" fill="transparent" r="22" cx="27" cy="27"/>
+            </svg>
+          </div>
+        </div>
+        
+        <div class="glass-card stat-card">
+          <div class="stat-info">
+            <span class="stat-label">Pending Tasks</span>
+            <span class="stat-value text-accent" id="stat-pending-count">0</span>
+          </div>
+          <i data-lucide="clock" class="stat-icon icon-pending"></i>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-info">
+            <span class="stat-label">Completed</span>
+            <span class="stat-value text-success" id="stat-completed-count">0</span>
+          </div>
+          <i data-lucide="check-circle-2" class="stat-icon icon-success"></i>
+        </div>
+
+        <div class="glass-card stat-card">
+          <div class="stat-info">
+            <span class="stat-label">Overdue</span>
+            <span class="stat-value text-danger" id="stat-overdue-count">0</span>
+          </div>
+          <i data-lucide="alert-triangle" class="stat-icon icon-danger"></i>
+        </div>
+      </div>
+      
+      <!-- User Profile Widget -->
+      <div class="user-profile-widget" id="user-profile-widget">
+        <div class="user-avatar" id="user-avatar">??</div>
+        <div class="user-details">
+          <span class="user-name" id="user-display-name">Loading...</span>
+          <span class="user-email" id="user-display-email">...</span>
+        </div>
+        <button class="btn logout-btn" onclick="handleLogout()" title="Log Out">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <p>Prodify v1.0</p>
+        <span class="version-badge">Stable</span>
+      </div>
+    </aside>
+
+    <!-- Main Content wrapper -->
+    <div class="main-layout-wrapper">
+      <main class="app-main">
+        
+        <!-- Top header bar -->
+        <header class="app-header">
+          <div class="header-greeting">
+            <h1 id="main-heading">Dashboard</h1>
+            <p class="subtitle" id="current-date-display">Initializing task system...</p>
+          </div>
+          <!-- Mobile Controls Toggle Button -->
+          <button id="menu-toggle-btn" class="menu-toggle-btn" onclick="toggleMobileMenu()" title="Open Controls Menu">
+            <i data-lucide="menu"></i>
+          </button>
+        </header>
+
+        <!-- Smart NLP Input Form -->
+        <section class="task-input-section">
+          <div class="glass-card smart-input-card">
+            <div class="card-glow"></div>
+            <form id="smart-task-form" onsubmit="handleTaskSubmit(event)">
+              <div class="input-wrapper">
+                <i data-lucide="sparkles" class="input-spark-icon"></i>
+                <input 
+                  type="text" 
+                  id="task-input-field" 
+                  placeholder="Enter your Next Task" 
+                  autocomplete="off"
+                  required
+                >
+                <button type="submit" class="btn submit-btn" id="task-submit-button">
+                  <span>Add Task</span>
+                  <i data-lucide="plus"></i>
+                </button>
+              </div>
+            </form>
+            <div class="nlp-helper-bar">
+              <span class="helper-title">Smart Tags:</span>
+              <span class="helper-pill" onclick="insertHelperText('#work')">#work</span>
+              <span class="helper-pill" onclick="insertHelperText('#personal')">#personal</span>
+              <span class="helper-pill" onclick="insertHelperText('#urgent')">#urgent</span>
+              <span class="helper-divider">|</span>
+              <span class="helper-pill" onclick="insertHelperText('!high')">!high</span>
+              <span class="helper-pill" onclick="insertHelperText('!medium')">!medium</span>
+              <span class="helper-pill" onclick="insertHelperText('!low')">!low</span>
+              <span class="helper-divider">|</span>
+              <span class="helper-pill" onclick="insertHelperText('today')">today</span>
+              <span class="helper-pill" onclick="insertHelperText('tomorrow 3pm')">tomorrow 3pm</span>
+            </div>
+            <!-- NLP Realtime Parse Preview with Manual Overrides -->
+            <div id="nlp-preview-box" class="nlp-preview-box hidden">
+              <div class="preview-header">
+                <span class="preview-title-label"><i data-lucide="edit-3"></i> Task Details:</span>
+              </div>
+              <div class="preview-fields-grid">
+                <div class="preview-field title-field">
+                  <label for="nlp-override-title">Task Name</label>
+                  <input type="text" id="nlp-override-title" class="input-field preview-input" placeholder="Task name">
+                </div>
+                
+                <div class="preview-field">
+                  <label for="nlp-override-category">Category</label>
+                  <input type="text" id="nlp-override-category" class="input-field preview-input" placeholder="e.g. work">
+                </div>
+                
+                <div class="preview-field">
+                  <label for="nlp-override-priority">Priority</label>
+                  <select id="nlp-override-priority" class="input-field preview-select">
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+                
+                <div class="preview-field date-field">
+                  <label>Due Date & Time</label>
+                  <div class="date-time-inputs">
+                    <input type="date" id="nlp-override-duedate" class="input-field preview-input">
+                    <input type="time" id="nlp-override-duetime" class="input-field preview-input">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Task View & Filters Panel -->
+        <section class="controls-panel">
+          <div class="search-bar-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="search-filter-input" placeholder="Search tasks by name or tag..." oninput="handleFilterChange()">
+          </div>
+
+          <div class="filters-actions-wrapper">
+            <div class="filter-group">
+              <label for="filter-category-select"><i data-lucide="tag"></i> Category</label>
+              <select id="filter-category-select" onchange="handleFilterChange()">
+                <option value="all">All Categories</option>
+                <!-- Populated via Javascript -->
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filter-priority-select"><i data-lucide="flag"></i> Priority</label>
+              <select id="filter-priority-select" onchange="handleFilterChange()">
+                <option value="all">All Priorities</option>
+                <option value="high">High (!high)</option>
+                <option value="medium">Medium (!medium)</option>
+                <option value="low">Low (!low)</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="sort-select"><i data-lucide="sliders-horizontal"></i> Sort By</label>
+              <select id="sort-select" onchange="handleFilterChange()">
+                <option value="due-asc">Due Date (Soonest first)</option>
+                <option value="due-desc">Due Date (Latest first)</option>
+                <option value="priority-desc">Priority (High to Low)</option>
+                <option value="priority-asc">Priority (Low to High)</option>
+                <option value="created-desc">Created (Newest first)</option>
+                <option value="created-asc">Created (Oldest first)</option>
+              </select>
+            </div>
+
+            <button class="btn clear-completed-btn" onclick="clearCompletedTasks()" id="btn-clear-completed" title="Clear all completed tasks">
+              <i data-lucide="trash-2"></i>
+              <span>Clear Completed</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Dynamic Tasks Display Area -->
+        <section class="tasks-content-section">
+          
+          <!-- List View Layout -->
+          <div id="tasks-list-container" class="tasks-list-container">
+            <!-- Populated by app.js -->
+          </div>
+
+          <!-- Kanban Board View Layout -->
+          <div id="tasks-board-container" class="tasks-board-container hidden">
+            <div class="board-column" id="col-todo" data-status="todo" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'todo')">
+              <div class="column-header">
+                <span class="column-title"><span class="indicator indicator-todo"></span> To Do</span>
+                <span class="column-count" id="count-todo">0</span>
+              </div>
+              <div class="column-tasks" id="tasks-todo-list">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+            
+            <div class="board-column" id="col-progress" data-status="in-progress" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'in-progress')">
+              <div class="column-header">
+                <span class="column-title"><span class="indicator indicator-progress"></span> In Progress</span>
+                <span class="column-count" id="count-progress">0</span>
+              </div>
+              <div class="column-tasks" id="tasks-progress-list">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+            
+            <div class="board-column" id="col-done" data-status="done" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'done')">
+              <div class="column-header">
+                <span class="column-title"><span class="indicator indicator-done"></span> Done</span>
+                <span class="column-count" id="count-done">0</span>
+              </div>
+              <div class="column-tasks" id="tasks-done-list">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State Container -->
+          <div id="empty-state" class="empty-state-card hidden">
+            <i data-lucide="inbox" class="empty-state-icon"></i>
+            <h3>No tasks found</h3>
+            <p>Your workspace is clear. Type a task above and press Enter to begin!</p>
+          </div>
+
+        </section>
+
+        <!-- Profile details page is loaded externally via profile.html -->
+
+      </main>
+
+      <!-- Right Sidebar (Controls - Moved Here) -->
+      <aside class="app-right-sidebar">
+        <div class="sticky-controls-wrapper">
+          <!-- Desktop Sidebar Profile Button -->
+          <a href="profile.html" class="profile-card-btn" id="right-sidebar-profile-btn" title="View & Edit Profile">
+            <span class="profile-btn-name" id="right-sidebar-profile-name">Anshika</span>
+          </a>
+
+          <div class="theme-selector-panel">
+            <span class="panel-label">Theme Mode</span>
+            <div class="theme-buttons">
+              <button id="theme-btn-dark" class="theme-btn active" title="Dark Mode" onclick="setTheme('dark')">
+                <i data-lucide="moon"></i>
+              </button>
+              <button id="theme-btn-light" class="theme-btn" title="Light Mode" onclick="setTheme('light')">
+                <i data-lucide="sun"></i>
+              </button>
+
+            </div>
+          </div>
+
+          <nav class="sidebar-nav">
+            <div class="nav-section">
+              <span class="nav-section-title">Views</span>
+              <button id="nav-btn-list" class="nav-item active" onclick="setViewMode('list')">
+                <i data-lucide="list-todo"></i>
+                <span>List View</span>
+              </button>
+              <button id="nav-btn-board" class="nav-item" onclick="setViewMode('board')">
+                <i data-lucide="kanban-square"></i>
+                <span>Board View</span>
+              </button>
+            </div>
+
+            <div class="nav-section">
+              <span class="nav-section-title">Data Actions</span>
+              <button id="btn-export" class="nav-item action-item" onclick="exportTasks()">
+                <i data-lucide="download"></i>
+                <span>Backup Export</span>
+              </button>
+              <button id="btn-import-trigger" class="nav-item action-item" onclick="document.getElementById('import-file-input').click()">
+                <i data-lucide="upload"></i>
+                <span>Restore Backup</span>
+              </button>
+              <input type="file" id="import-file-input" style="display: none;" accept=".json" onchange="importTasks(event)">
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+    </div> <!-- End .main-layout-wrapper -->
+
+  </div> <!-- End .app-container -->
+
+  <!-- Detail Editing Modal overlay -->
+  <div id="edit-task-modal" class="modal-overlay hidden" onclick="handleModalOverlayClick(event)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Task Details</h2>
+        <button class="modal-close-btn" onclick="closeEditModal()" id="modal-close-btn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      
+      <form id="edit-task-form" onsubmit="handleEditTaskSubmit(event)">
+        <input type="hidden" id="edit-task-id">
+        
+        <div class="form-group">
+          <label for="edit-task-title">Task Title</label>
+          <input type="text" id="edit-task-title" class="input-field" required autocomplete="off">
+        </div>
+        
+        <div class="form-group">
+          <label for="edit-task-desc">Notes / Description</label>
+          <textarea id="edit-task-desc" class="input-field" rows="3" placeholder="Add further details, links, or description..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-task-category">Category</label>
+            <input type="text" id="edit-task-category" class="input-field" placeholder="work, personal, etc.">
+          </div>
+          
+          <div class="form-group">
+            <label for="edit-task-priority">Priority</label>
+            <select id="edit-task-priority" class="input-field">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-task-duedate">Due Date</label>
+            <input type="date" id="edit-task-duedate" class="input-field">
+          </div>
+          
+          <div class="form-group">
+            <label for="edit-task-duetime">Due Time</label>
+            <input type="time" id="edit-task-duetime" class="input-field">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-task-status">Status</label>
+          <select id="edit-task-status" class="input-field">
+            <option value="todo">To Do</option>
+            <option value="in-progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Mobile Controls Drawer (Visible on tablet/mobile when toggled) -->
+  <div id="mobile-controls-drawer" class="mobile-drawer hidden">
+    <div class="drawer-overlay" onclick="toggleMobileMenu()"></div>
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <h3>Menu</h3>
+        <button class="drawer-close-btn" onclick="toggleMobileMenu()" title="Close Controls Menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      
+      <div class="drawer-body">
+        <!-- Profile Section -->
+        <div class="drawer-section">
+          <span class="drawer-section-title">User Profile</span>
+          <a href="profile.html" class="drawer-item" title="View & Edit Profile">
+            <i data-lucide="user"></i>
+            <span id="mobile-drawer-profile-name">Anshika</span>
+          </a>
+        </div>
+
+        <!-- Theme Mode Section -->
+        <div class="drawer-section">
+          <span class="drawer-section-title">Theme Mode</span>
+          <div class="theme-buttons">
+            <button id="theme-btn-dark-mobile" class="theme-btn" title="Dark Mode" onclick="setTheme('dark')">
+              <i data-lucide="moon"></i>
+            </button>
+            <button id="theme-btn-light-mobile" class="theme-btn" title="Light Mode" onclick="setTheme('light')">
+              <i data-lucide="sun"></i>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Views Section -->
+        <div class="drawer-section">
+          <span class="drawer-section-title">Views</span>
+          <button id="nav-btn-list-mobile" class="drawer-item" onclick="setViewMode('list')">
+            <i data-lucide="list-todo"></i>
+            <span>List View</span>
+          </button>
+          <button id="nav-btn-board-mobile" class="drawer-item" onclick="setViewMode('board')">
+            <i data-lucide="kanban-square"></i>
+            <span>Board View</span>
+          </button>
+        </div>
+
+        <!-- Data Actions Section -->
+        <div class="drawer-section">
+          <span class="drawer-section-title">Data Actions</span>
+          <button class="drawer-item" onclick="exportTasks()">
+            <i data-lucide="download"></i>
+            <span>Backup Export</span>
+          </button>
+          <button class="drawer-item" onclick="document.getElementById('import-file-input-mobile').click()">
+            <i data-lucide="upload"></i>
+            <span>Restore Backup</span>
+          </button>
+          <input type="file" id="import-file-input-mobile" style="display: none;" accept=".json" onchange="importTasks(event)">
+        </div>
+
+        <!-- Session Section -->
+        <div class="drawer-section logout-section">
+          <button class="drawer-item logout-item" onclick="handleLogout()">
+            <i data-lucide="log-out"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Logic Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
